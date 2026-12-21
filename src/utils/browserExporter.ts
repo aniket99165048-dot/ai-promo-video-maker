@@ -292,7 +292,7 @@ export async function exportProjectInBrowser(
         'output.mp4',
       ]);
       const data = await ffmpeg.readFile('output.mp4');
-      const mp4Blob = new Blob([data], { type: 'video/mp4' });
+      const mp4Blob = new Blob([data as BlobPart], { type: 'video/mp4' });
       onProgress({ phase: 'done', percent: 100, message: 'MP4 export complete (zero watermark).' });
       return { blob: mp4Blob, filename: `${safeName}.mp4`, mimeType: 'video/mp4' };
     } catch {
