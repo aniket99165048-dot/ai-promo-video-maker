@@ -44,10 +44,18 @@ export function generateScenesFromScript(
     manualDurations?: TimingOverride[];
   }
 ): SceneItem[] {
-  const rawSentences = script
-    .split(/(?<=[.!?।])\s+|\n+/)
-    .map((s) => s.trim())
-    .filter(Boolean);
+  const rawSentences: string[] = [];
+  script
+    .replace(/\r/g, '\n')
+    .split('\n')
+    .forEach((line) => {
+      const matches = line.match(/.*?[.!?।](?=\s|$)|.+$/g);
+      if (!matches) return;
+      matches.forEach((part) => {
+        const trimmed = part.trim();
+        if (trimmed) rawSentences.push(trimmed);
+      });
+    });
 
   if (rawSentences.length === 0) return [];
 
