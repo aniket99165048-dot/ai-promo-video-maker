@@ -45,8 +45,7 @@ export function generateScenesFromScript(
   }
 ): SceneItem[] {
   const rawSentences = script
-    .split(/(?<=[.!?।])\s+|
-+/)
+    .split(/(?<=[.!?।])\s+|\n+/)
     .map((s) => s.trim())
     .filter(Boolean);
 
