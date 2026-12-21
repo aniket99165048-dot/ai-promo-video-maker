@@ -53,7 +53,7 @@ const OverlayCard: React.FC<{ overlay: OverlayElement; fps: number; localFrame: 
         padding: '22px 28px',
         textAlign: 'center',
         fontFamily: overlay.fontFamily,
-        backdropFilter: 'blur(12px)',
+        
       }}
     >
       {overlay.logoObjectUrl && (
