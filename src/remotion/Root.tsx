@@ -13,7 +13,7 @@ export const RemotionRoot: React.FC = () => {
   return (
     <Composition
       id="PromoMaster"
-      component={PromoComposition as React.ComponentType<Record<string, unknown>>}
+      component={PromoComposition as unknown as React.ComponentType<Record<string, unknown>>}
       durationInFrames={Math.round(totalSec * defaultProject.fps)}
       fps={defaultProject.fps}
       width={dims.width}
