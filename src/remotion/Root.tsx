@@ -13,14 +13,14 @@ export const RemotionRoot: React.FC = () => {
   return (
     <Composition
       id="PromoMaster"
-      component={PromoComposition}
+      component={PromoComposition as React.ComponentType<Record<string, unknown>>}
       durationInFrames={Math.round(totalSec * defaultProject.fps)}
       fps={defaultProject.fps}
       width={dims.width}
       height={dims.height}
       defaultProps={{ project: defaultProject }}
       calculateMetadata={({ props }) => {
-        const p = props.project || defaultProject;
+        const p = (props.project as PromoProject | undefined) || defaultProject;
         const sec = Math.max(1, p.scenes.reduce((s, x) => s + x.durationSec, 0));
         const d = getDimensions(p.aspectRatio, p.resolution);
         return {
