@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { Player, PlayerRef } from '@remotion/player';
 import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from 'lucide-react';
 import { PromoComposition } from '../remotion/PromoComposition';
@@ -20,17 +20,26 @@ export const PreviewCanvas: React.FC<PreviewCanvasProps> = ({
   onTogglePlay,
 }) => {
   const playerRef = useRef<PlayerRef>(null);
+  const lastUiSyncRef = useRef<number>(0);
+
   const totalSec = Math.max(1, project.scenes.reduce((sum, s) => sum + s.durationSec, 0));
   const durationInFrames = Math.max(1, Math.round(totalSec * project.fps));
-  const dims = getDimensions(project.aspectRatio, '1080p');
+
+  // Use 720p base scaled down for smooth preview (export still uses full 1080p/4K)
+  const dims = useMemo(() => {
+    const d = getDimensions(project.aspectRatio, '720p');
+    return { width: Math.round(d.width * 0.75), height: Math.round(d.height * 0.75) };
+  }, [project.aspectRatio]);
+
+  const inputProps = useMemo(() => ({ project }), [project]);
 
   useEffect(() => {
     const player = playerRef.current;
-    if (!player) return;
+    if (!player || isPlaying) return;
     if (Math.abs(player.getCurrentFrame() - currentFrame) > 1) {
       player.seekTo(Math.min(durationInFrames - 1, Math.max(0, currentFrame)));
     }
-  }, [currentFrame, durationInFrames]);
+  }, [currentFrame, durationInFrames, isPlaying]);
 
   useEffect(() => {
     const player = playerRef.current;
@@ -42,9 +51,21 @@ export const PreviewCanvas: React.FC<PreviewCanvasProps> = ({
   useEffect(() => {
     const player = playerRef.current;
     if (!player) return;
-    const onFrame = () => onFrameChange(player.getCurrentFrame());
+
+    const onFrame = () => {
+      const now = performance.now();
+      // Sync playhead UI ~5 times/sec instead of 30 times/sec to prevent lag
+      if (now - lastUiSyncRef.current > 180) {
+        lastUiSyncRef.current = now;
+        onFrameChange(player.getCurrentFrame());
+      }
+    };
     const onPlay = () => onTogglePlay(true);
-    const onPause = () => onTogglePlay(false);
+    const onPause = () => {
+      onFrameChange(player.getCurrentFrame());
+      onTogglePlay(false);
+    };
+
     player.addEventListener('frameupdate', onFrame);
     player.addEventListener('play', onPlay);
     player.addEventListener('pause', onPause);
@@ -74,7 +95,7 @@ export const PreviewCanvas: React.FC<PreviewCanvasProps> = ({
         <Player
           ref={playerRef}
           component={PromoComposition}
-          inputProps={{ project }}
+          inputProps={inputProps}
           durationInFrames={durationInFrames}
           compositionWidth={dims.width}
           compositionHeight={dims.height}
